@@ -125,7 +125,7 @@ Implemented Horizontal Pod Autoscaling using CPU utilization, maintaining two ba
 
 ![security context](screenshots/security-context.png)
 
-## Business case 3
+# Business case 3
 
 * Transform the existing Kubernetes Order API into a secure, maintainable, multi-environment platform using Helm, Kustomize, RBAC, NetworkPolicies, Pod Disruption Budgets, TLS, and controlled deployment strategies.
 
@@ -175,7 +175,6 @@ Implemented Horizontal Pod Autoscaling using CPU utilization, maintaining two ba
 
 ![Network policy test check](/screenshots/network-policy-check.png)
 
-
 ### Pod availability risks handling using PodDisruptionBudget
 
 * To ensure routine maintenance doesn't result to significant downtime or unavailabilty of replica, thereby creating availability issues. I added a PDB resource to ensure that at least there is a minimum available number of pods running during maintenance.
@@ -192,7 +191,6 @@ spec:
     matchLabels:
       app: order-api
 ```
-
 
 ### Transport security implementation via TLS
 
