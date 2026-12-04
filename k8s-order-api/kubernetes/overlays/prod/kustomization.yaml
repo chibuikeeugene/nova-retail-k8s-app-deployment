@@ -4,9 +4,14 @@ namespace: nova-prod
 resources:
   - ../../base
   - storage.yaml
+  - ../../security
+components:
+  - ../../deployment_strategy/blue-green
 
 replicas:
-  - name: order-api
+  - name: order-api-blue
+    count: 3
+  - name: order-api-green
     count: 3
 
 images:

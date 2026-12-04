@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - deployment-blue.yaml
+  - deployment-green.yaml
+  - service-preview.yaml
+
+patches:
+  - path: remove-original.yaml
+  - path: service-patch.yaml
