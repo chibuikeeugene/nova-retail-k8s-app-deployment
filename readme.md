@@ -197,3 +197,13 @@ spec:
 * Implemented encrypted communication between external clients and the Ingress controller:
   * created a local certificate
   * added tls property to my ingress config spec
+
+### Blue-Green deployment architecture 
+
+* Running side-by-side two separate deployments for test purposes
+
+![blue-green-deploy](screenshots/blue-green-deploy.png)
+
+- BG Deployment status
+
+![BG-deploy-status](screenshots/blue-gree-deploy-status.png)
