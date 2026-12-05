@@ -64,7 +64,7 @@
 
 ![Architecture Diagram](screenshots/troubleshooting.png)
 
-# Business case 2:
+# Business case 2
 
 * Users should access the application through an HTTP endpoint.
 * Some application data needs persistent storage.
@@ -198,12 +198,72 @@ spec:
   * created a local certificate
   * added tls property to my ingress config spec
 
+  ```YAML
+  apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    name: order-api-ingress-policy
+    namespace: nova-retail
+  spec:
+    podSelector:
+      matchLabels:
+        app: order-api
+    policyTypes:
+      - Ingress
+    
+    ingress:
+      - from:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: nova-retail
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: traefik
+        ports:
+          - protocol: TCP
+            port: 8000
+  ```
+
 ### Blue-Green deployment architecture 
 
 * Running side-by-side two separate deployments for test purposes
 
-![blue-green-deploy](screenshots/blue-green-deploy.png)
+![blue-green-deploy](k8s-order-api/docs/blue-green-deploy.png)
 
 - BG Deployment status
 
 ![BG-deploy-status](screenshots/blue-gree-deploy-status.png)
+
+### Summary:
+
+- Built and progressively hardened a multi-node Kubernetes application platform, implementing environment-specific configuration with Kustomize, Helm-based release management, least-privilege RBAC, NetworkPolicy-based traffic isolation, Pod Disruption Budgets, TLS termination, controlled deployment strategies
+
+
+# Business case 4
+
+- Gitops, CI-CD automation and Observability
+
+### Objective:
+
+- To evolve NovaRetail from a manually operated Kubernetes application into a platform with repeatable delivery, auditable configuration and measurable operational health.
+
+### Architecture:
+
+![GitOps](k8s-order-api/docs/Gitops-arch-v4.png)
+
+### Engineering requirements
+
+| ID     | Business requirement               | Technical solution                         |
+| ------ | ---------------------------------- | ------------------------------------------ |
+| REQ-01 | Automated application testing      | GitHub Actions and pytest                  |
+| REQ-02 | Centralized image distribution     | GHCR                                       |
+| REQ-03 | Container vulnerability assessment | Trivy                                      |
+| REQ-04 | Automated Kubernetes deployment    | Argo CD                                    |
+| REQ-05 | Configuration drift detection      | GitOps reconciliation                      |
+| REQ-06 | Controlled environment promotion   | Kustomize overlays and pull requests       |
+| REQ-07 | Infrastructure monitoring          | Prometheus                                 |
+| REQ-08 | Application monitoring             | Prometheus instrumentation                 |
+| REQ-09 | Operational dashboards             | Grafana                                    |
+| REQ-10 | Automated incident detection       | Prometheus alerting rules and Alertmanager |
+| REQ-11 | Automated deployment validation    | Smoke tests                                |
+| REQ-12 | Auditable rollback                 | Git revert and Argo CD                     |
