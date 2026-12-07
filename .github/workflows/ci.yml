@@ -1,0 +1,11 @@
+name: Order API CI
+
+on:
+    push:
+        branches: 
+            - main
+        paths:
+
+    pull_request:
+        paths:
+            
