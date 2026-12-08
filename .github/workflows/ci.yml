@@ -5,7 +5,62 @@ on:
         branches: 
             - main
         paths:
+            - "app/**"
+            - ".github/workflows/ci.yml"
 
     pull_request:
+        branches:
+            - main
         paths:
+            - "app/**"
+            - ".github/workflows/ci.yml"
+
+permissions: 
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: app
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: setup python
+              uses: actions/setup-python@v5
+              with:
+                python-version: "3.12"
             
+            - name: Install dependencies
+              run: |
+                pip install -r requirements.txt
+                pip install -r requirements-dev.txt
+              
+            - name: Run tests
+              run: python -m pytest -v
+    build-and-publish:
+        needs: test
+        runs-on: ubuntu-latest
+        permissions: 
+            packages: write
+            contents: read
+        steps:
+            - name: check out repository
+              uses: actions/checkout@v4
+
+            - name: set image name
+              id: image
+              run: echo "name=ghrc.io/chibuikeeugene/order-api" >> "$GITHUB_OUPUT"
+
+            - name: build image
+              run: |
+                docker build \
+                -t {}
+
+            - name: scan image
+
+            - name: login to GHRC
+
+            - name: publish image
