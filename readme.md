@@ -267,3 +267,16 @@ spec:
 | REQ-10 | Automated incident detection       | Prometheus alerting rules and Alertmanager |
 | REQ-11 | Automated deployment validation    | Smoke tests                                |
 | REQ-12 | Auditable rollback                 | Git revert and Argo CD                     |
+
+
+### Automated kubernetes deployment with Argo-CD
+
+GitOps introduces the following operating model:
+
+| Traditional deployment               | GitOps deployment                         |
+| ------------------------------------ | ----------------------------------------- |
+| Engineer executes kubectl            | Engineer commits desired state to Git     |
+| Cluster configuration may drift      | Controller detects configuration drift    |
+| CI may require cluster credentials   | Argo CD operates inside the cluster       |
+| Deployment history may be fragmented | Git provides an auditable change history  |
+| Manual recovery                      | Automated reconciliation where configured |
