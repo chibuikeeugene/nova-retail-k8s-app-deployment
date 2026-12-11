@@ -65,8 +65,8 @@ jobs:
         env:
           IMAGE: ${{steps.image.outputs.name}}:${{github.sha}}
         run: |
-          docker buildx build --platform linux/amd64 --load -t "$IMAGE-amd64" .k8s-order-api/app
-          docker buildx build --platform linux/arm64 --load -t "$IMAGE-amd64" .k8s-order-api/app
+          docker buildx build --platform linux/amd64 --load -t "$IMAGE-amd64" k8s-order-api/app
+          docker buildx build --platform linux/arm64 --load -t "$IMAGE-amd64" k8s-order-api/app
 
       - name: scan AMD64 image
         uses: aquasecurity/trivy-action@v0.36.0
