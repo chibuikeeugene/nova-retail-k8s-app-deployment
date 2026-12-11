@@ -52,7 +52,7 @@ jobs:
 
       - name: set image name
         id: image
-        run: echo "name=ghcr.io/chibuikeeugene/order-api" >> "$GITHUB_OUPUT"
+        run: echo "name=ghcr.io/chibuikeeugene/order-api" >> "$GITHUB_OUTPUT"
 
       - name: setup QEMU
         uses: docker/setup-qemu-action@v3
