@@ -280,3 +280,8 @@ GitOps introduces the following operating model:
 | CI may require cluster credentials   | Argo CD operates inside the cluster       |
 | Deployment history may be fragmented | Git provides an auditable change history  |
 | Manual recovery                      | Automated reconciliation where configured |
+
+### Argo-CD version info:
+
+* Chart version - argo-cd-10.20.9
+* APP version - v3.6.6
