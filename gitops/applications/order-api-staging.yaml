@@ -14,7 +14,7 @@ spec:
     namespace: nova-staging
   syncPolicy:
     automated:
-      prune: false
+      prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
