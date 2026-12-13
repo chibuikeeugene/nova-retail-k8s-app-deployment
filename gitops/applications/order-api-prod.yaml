@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: order-api-prod
+  namespace: argocd
+spec:
+  project: nova-retail
+  source:
+    repoURL: https://github.com/chibuikeeugene/nova-retail-k8s-app-deployment.git
+    targetRevision: main
+    path: k8s-order-api/kubernetes/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nova-prod

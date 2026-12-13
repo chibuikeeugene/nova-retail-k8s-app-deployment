@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: nova-retail
+  namespace: argocd
+spec:
+  description: NovaRetail Order API deployments
+
+  sourceRepos:
+    - https://github.com/chibuikeeugene/nova-retail-k8s-app-deployment.git
+
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: nova-staging
+    - server: https://kubernetes.default.svc
+      namespace: nova-prod
+
+  clusterResourceWhitelist: []
