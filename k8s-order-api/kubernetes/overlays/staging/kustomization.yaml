@@ -4,6 +4,7 @@ namespace: nova-staging
 resources:
   - ../../base
   - storage.yaml
+  - ../../security
 
 replicas:
   - name: order-api
@@ -11,7 +12,8 @@ replicas:
 
 images:
   - name: order-api
-    newTag: v2.0.1
+    newName: ghcr.io/chibuikeeugene/order-api
+    newTag: v3.0.0
 
 configMapGenerator:
   - name: order-api-config
