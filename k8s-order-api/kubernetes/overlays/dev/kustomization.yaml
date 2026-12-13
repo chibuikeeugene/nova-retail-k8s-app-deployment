@@ -4,6 +4,7 @@ namespace: nova-dev
 resources:
   - ../../base
   - storage.yaml
+  - ../../security
 
 replicas:
   - name: order-api
