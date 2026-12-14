@@ -285,3 +285,7 @@ GitOps introduces the following operating model:
 
 * Chart version - argo-cd-10.20.9
 * APP version - v3.6.6
+
+### All Deployments are live
+
+![ArgoCD live deployments](screenshots/argo-cd-ui.png)

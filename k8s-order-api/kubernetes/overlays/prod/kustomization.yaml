@@ -10,7 +10,7 @@ resources:
 
 replicas:
   - name: order-api
-    count: 3
+    count: 2
   # - name: order-api-green
   #   count: 3
 
