@@ -11,7 +11,7 @@ case "$ENVIRONMENT" in
   *) echo "Invalid environment"; exit 1 ;;
 esac
 
-cd "kubernetes/overlays/$ENVIRONMENT"
+cd "k8s-order-api/kubernetes/overlays/$ENVIRONMENT"
 
 kustomize edit set image \
   "order-api=${IMAGE}:${TAG}"

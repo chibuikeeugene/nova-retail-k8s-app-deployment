@@ -103,3 +103,23 @@ jobs:
           docker buildx imagetools create \
               --tag "$IMAGE" \
               "$IMAGE-amd64" "$IMAGE-arm64"
+  update-gitops:
+    needs: build-and-publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install a pinned kustomize version
+        run: |
+          # pull the image
+          docker pull registry.k8s.io/kustomize/kustomize:v5.0.0 \
+          docker run registry.k8s.io/kustomize/kustomize:v5.0.0 version
+      
+      - name: Execute Image update script
+        run: |
+          bash scripts/update-image.sh
