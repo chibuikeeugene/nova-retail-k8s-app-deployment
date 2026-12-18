@@ -110,16 +110,42 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      IMAGE: ghcr.io/chibuikeeugene/order-api
+      TAG: ${{github.sha}}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install a pinned kustomize version
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Install pinned Kustomize
         run: |
-          # pull the image
-          docker pull registry.k8s.io/kustomize/kustomize:v5.0.0 \
-          docker run registry.k8s.io/kustomize/kustomize:v5.0.0 version
+          GOBIN="$RUNNER_TEMP/bin" go install \
+            sigs.k8s.io/kustomize/kustomize/v5@v5.7.1
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       
       - name: Execute Image update script
+        working-directory: k8s-order-api
+        run: bash scripts/update-image.sh prod "$IMAGE" "$TAG"
+
+      - name: validate rendered manifests
+        working-directory: k8s-order-api
         run: |
-          bash scripts/update-image.sh
+          kustomize build kubernetes/overlays/prod > "$RUNNER_TEMP/prod.yaml"
+          grep -F "image: $IMAGE:$TAG" "$RUNNER_TEMP/prod.yaml"
+
+      - name: create Gitops pull request
+        uses: peter-evans/create-pull-request@v7.0.9
+        with:
+          base: main
+          branch: gitops/promote-order-api-prod
+          add-paths: k8s-order-api/kubernetes/overlays/prod/kustomization.yaml
+          commit-message: "Promote order-api to prod"
+          title: "Promote order-api to prod"
+          body: |
+            Updates the prod overlay to `${{ env.IMAGE }}:${{ env.TAG }}`.
+            The workflow verified that Kustomize renders this image.
