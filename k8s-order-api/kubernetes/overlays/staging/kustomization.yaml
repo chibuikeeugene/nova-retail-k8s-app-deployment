@@ -2,22 +2,22 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: nova-staging
 resources:
-  - ../../base
-  - storage.yaml
-  - ../../security
+- ../../base
+- storage.yaml
+- ../../security
 
 replicas:
-  - name: order-api
-    count: 2
+- count: 2
+  name: order-api
 
 images:
-  - name: order-api
-    newName: ghcr.io/chibuikeeugene/order-api
-    newTag: v3.0.0
+- name: order-api
+  newName: ghcr.io/chibuikeeugene/order-api
+  newTag: v3.0.0
 
 configMapGenerator:
-  - name: order-api-config
-    behavior: replace
-    literals:
-      - APP_ENV=staging
-      - APP_VERSION=2.0.1
+- behavior: replace
+  literals:
+  - APP_ENV=staging
+  - APP_VERSION=2.0.1
+  name: order-api-config
