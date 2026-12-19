@@ -15,11 +15,26 @@ on:
       - "app/**"
       - ".github/workflows/ci.yml"
 
+  workflow_dispatch: 
+    inputs:
+      environment:
+        description: "Select the target environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - prod
+      image_tag:
+        description: "Enter the previously published image SHA"
+        required: true
+        type: string
+
 permissions:
   contents: read
 
 jobs:
   test:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,6 +57,7 @@ jobs:
         run: python -m pytest -v
   build-and-publish:
     needs: test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -105,19 +121,34 @@ jobs:
               "$IMAGE-amd64" "$IMAGE-arm64"
   update-gitops:
     needs: build-and-publish
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    if: |
+      always() && !cancelled() &&
+      (
+        (github.event_name == 'push' &&
+         needs.build-and-publish.result == 'success')
+        ||
+        (github.event_name == 'workflow_dispatch' &&
+         github.ref == 'refs/heads/main')
+      )
+
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
       pull-requests: write
+
     env:
       IMAGE: ghcr.io/chibuikeeugene/order-api
-      TAG: ${{github.sha}}
+      TAG: ${{ inputs.image_tag || github.sha }}
+      TARGET_ENV: ${{ inputs.environment || 'dev' }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - uses: actions/setup-go@v5
+      - name: Setup Go
+        uses: actions/setup-go@v5
         with:
           go-version: '1.24'
           cache: false
@@ -127,25 +158,79 @@ jobs:
           GOBIN="$RUNNER_TEMP/bin" go install \
             sigs.k8s.io/kustomize/kustomize/v5@v5.7.1
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      
-      - name: Execute Image update script
-        working-directory: k8s-order-api
-        run: bash scripts/update-image.sh prod "$IMAGE" "$TAG"
 
-      - name: validate rendered manifests
+      - name: Validate image tag
+        run: |
+          if [[ ! "$TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid image SHA"
+            exit 1
+          fi
+
+      - name: Verify promotion source
+        if: github.event_name == 'workflow_dispatch'
         working-directory: k8s-order-api
         run: |
-          kustomize build kubernetes/overlays/prod > "$RUNNER_TEMP/prod.yaml"
-          grep -F "image: $IMAGE:$TAG" "$RUNNER_TEMP/prod.yaml"
+          set -eo pipefail
 
-      - name: create Gitops pull request
+          case "$TARGET_ENV" in
+            staging) SOURCE_ENV=dev ;;
+            prod) SOURCE_ENV=staging ;;
+            *) exit 1 ;;
+          esac
+
+          kustomize build "kubernetes/overlays/$SOURCE_ENV" \
+            > "$RUNNER_TEMP/source.yaml"
+
+          grep -F "image: $IMAGE:$TAG" "$RUNNER_TEMP/source.yaml"
+
+      - name: Execute image update script
+        run: |
+          bash scripts/update-image.sh \
+            "$TARGET_ENV" \
+            "$IMAGE" \
+            "$TAG"
+
+      - name: Validate rendered manifests
+        working-directory: k8s-order-api
+        run: |
+          kustomize build "kubernetes/overlays/$TARGET_ENV" \
+            > "$RUNNER_TEMP/$TARGET_ENV.yaml"
+
+          grep -F "image: $IMAGE:$TAG" \
+            "$RUNNER_TEMP/$TARGET_ENV.yaml"
+
+      - name: Create GitOps pull request
         uses: peter-evans/create-pull-request@v7.0.9
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           base: main
-          branch: gitops/promote-order-api-prod
-          add-paths: k8s-order-api/kubernetes/overlays/prod/kustomization.yaml
-          commit-message: "Promote order-api to prod"
-          title: "Promote order-api to prod"
+          branch: gitops/${{ env.TARGET_ENV }}-${{ env.TAG }}
+          delete-branch: true
+
+          add-paths: |
+            k8s-order-api/kubernetes/overlays/${{ env.TARGET_ENV }}/
+
+          commit-message: |
+            chore(${{ env.TARGET_ENV }}): update order-api to ${{ env.TAG }}
+
+          title: |
+            Promote order-api to ${{ env.TARGET_ENV }}
+
           body: |
-            Updates the prod overlay to `${{ env.IMAGE }}:${{ env.TAG }}`.
-            The workflow verified that Kustomize renders this image.
+            ## GitOps image promotion
+
+            - **Environment:** ${{ env.TARGET_ENV }}
+            - **Image:** ${{ env.IMAGE }}
+            - **Tag:** ${{ env.TAG }}
+            - **Requested by:** ${{ github.actor }}
+
+            ## Validation
+
+            - [x] Kustomize build successful
+            - [x] Expected image tag found in rendered manifests
+
+            ## Review checklist
+
+            - [ ] Previous environment validated, if applicable
+            - [ ] Correct environment overlay modified
+            - [ ] Ready for deployment
