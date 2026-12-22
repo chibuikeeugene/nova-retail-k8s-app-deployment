@@ -1,9 +1,11 @@
 import os
 from fastapi import FastAPI
 from socket import gethostname
+from prometheus_fastapi_instrumentator import Instrumentator
 
 #creating a fastapi object
 app = FastAPI()
+Instrumentator().instrument(app).expose(app)
 
 # load environment variables
 APP_ENV = os.getenv("APP_ENV", "dev")
